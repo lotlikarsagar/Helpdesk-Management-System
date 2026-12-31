@@ -1,0 +1,119 @@
+<main class="admin-dashboard">
+  <section class="welcome-row">
+    <div>
+      <div class="eyebrow">HELPDESK OPERATIONS</div>
+      <h1>Good to see you, {{ auth.user()?.fullName || 'Admin' }}</h1>
+      <p>Here’s what’s happening across your support queue today.</p>
+    </div>
+    <div class="header-actions">
+      <button class="refresh-button" type="button" (click)="refresh()" [disabled]="loading">
+        <span aria-hidden="true">↻</span> {{ loading ? 'Refreshing…' : 'Refresh data' }}
+      </button>
+      <button class="signout-button" type="button" (click)="auth.logout()">Sign out</button>
+    </div>
+  </section>
+
+  <div class="alert" *ngIf="error" role="alert">
+    <span>{{ error }}</span>
+    <button type="button" (click)="refresh()">Try again</button>
+  </div>
+
+  <section class="stats-grid" aria-label="Ticket statistics">
+    <article class="stat-card total-card">
+      <div class="stat-top"><span class="stat-label">Total tickets</span><span class="stat-icon">▤</span></div>
+      <strong>{{ loading ? '—' : stats.total }}</strong>
+      <span class="stat-caption">Across all customers</span>
+    </article>
+    <article class="stat-card open-card">
+      <div class="stat-top"><span class="stat-label">Open</span><span class="stat-icon">◷</span></div>
+      <strong>{{ loading ? '—' : stats.open }}</strong>
+      <span class="stat-caption">{{ openRate }}% of all tickets</span>
+    </article>
+    <article class="stat-card progress-card">
+      <div class="stat-top"><span class="stat-label">In progress</span><span class="stat-icon">↗</span></div>
+      <strong>{{ loading ? '—' : stats.inProgress }}</strong>
+      <span class="stat-caption">Being worked on now</span>
+    </article>
+    <article class="stat-card resolved-card">
+      <div class="stat-top"><span class="stat-label">Resolved</span><span class="stat-icon">✓</span></div>
+      <strong>{{ loading ? '—' : stats.resolved }}</strong>
+      <span class="stat-caption">{{ stats.closed }} closed</span>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel queue-panel">
+      <div class="panel-heading">
+        <div><h2>Recent tickets</h2><p>Review and update the latest requests</p></div>
+        <span class="ticket-count">{{ tickets.length }} total</span>
+      </div>
+
+      <div class="filters" aria-label="Filter tickets by status">
+        <button *ngFor="let filter of ['All', 'Open', 'In Progress', 'Resolved', 'Closed']"
+          type="button" [class.active]="activeFilter === filter" (click)="setFilter(filter)">
+          {{ filter }}
+        </button>
+      </div>
+
+      <div class="loading-state" *ngIf="loading">Loading ticket queue…</div>
+      <div class="table-wrap" *ngIf="!loading">
+        <table>
+          <thead><tr><th>Ticket</th><th>Customer</th><th>Priority</th><th>Status</th><th>Created</th><th></th></tr></thead>
+          <tbody>
+            <tr *ngFor="let ticket of visibleTickets">
+              <td><span class="ticket-number">{{ ticket.ticketNumber || ('#' + ticket.id) }}</span><span class="ticket-title">{{ ticket.title }}</span></td>
+              <td class="customer-name">{{ ticket.createdBy || 'Customer' }}</td>
+              <td><span class="priority" [ngClass]="getStatusClass(ticket.priority)"><i></i>{{ ticket.priority }}</span></td>
+              <td><span class="status" [ngClass]="getStatusClass(ticket.status)">{{ ticket.status }}</span></td>
+              <td class="date-cell">{{ ticket.createdAt | date: 'MMM d, y' }}</td>
+              <td><button class="manage-button" type="button" (click)="openTicket(ticket)" [attr.aria-label]="'Manage ticket ' + ticket.ticketNumber">Manage</button></td>
+            </tr>
+            <tr *ngIf="!visibleTickets.length"><td class="empty-state" colspan="6">No tickets {{ activeFilter === 'All' ? 'to show' : 'with this status' }}.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-footer" *ngIf="tickets.length > 8">Showing 8 most recent tickets</div>
+    </article>
+
+    <aside class="side-column">
+      <article class="panel workload-panel">
+        <div class="panel-heading"><div><h2>Queue overview</h2><p>Current ticket distribution</p></div></div>
+        <div class="queue-summary">
+          <div class="queue-summary-top"><span>Open queue</span><strong>{{ stats.open }} <small>tickets</small></strong></div>
+          <div class="progress-track"><span [style.width.%]="openRate"></span></div>
+          <div class="queue-legend"><span>{{ openRate }}% of total volume</span><span>{{ stats.total }} total</span></div>
+        </div>
+        <div class="priority-list">
+          <div class="priority-row" *ngFor="let item of priorityCounts">
+            <span class="priority-name"><i [ngClass]="item.className"></i>{{ item.label }} priority</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+        </div>
+      </article>
+      <article class="tip-card">
+        <div class="tip-icon">✦</div>
+        <div><h3>Stay ahead of the queue</h3><p>Prioritize critical requests first, then review tickets waiting for a response.</p></div>
+      </article>
+    </aside>
+  </section>
+</main>
+
+<div class="modal-backdrop" *ngIf="selectedTicket" (click)="closeTicket()">
+  <section class="ticket-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" (click)="$event.stopPropagation()">
+    <button class="dialog-close" type="button" aria-label="Close" (click)="closeTicket()">×</button>
+    <div class="eyebrow">{{ selectedTicket.ticketNumber || ('TICKET #' + selectedTicket.id) }}</div>
+    <h2 id="dialog-title">{{ selectedTicket.title }}</h2>
+    <p class="ticket-description">{{ selectedTicket.description }}</p>
+    <div class="ticket-meta"><span>Submitted by <strong>{{ selectedTicket.createdBy || 'Customer' }}</strong></span><span>{{ selectedTicket.createdAt | date: 'medium' }}</span></div>
+    <label for="ticket-status">Status</label>
+    <select id="ticket-status" [(ngModel)]="editStatus">
+      <option value="Open">Open</option><option value="In Progress">In Progress</option><option value="Resolved">Resolved</option><option value="Closed">Closed</option>
+    </select>
+    <label for="ticket-priority">Priority</label>
+    <select id="ticket-priority" [(ngModel)]="editPriority">
+      <option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option><option value="Critical">Critical</option>
+    </select>
+    <p class="action-error" *ngIf="actionError" role="alert">{{ actionError }}</p>
+    <div class="dialog-actions"><button class="cancel-button" type="button" (click)="closeTicket()">Cancel</button><button class="save-button" type="button" (click)="saveTicket()" [disabled]="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button></div>
+  </section>
+</div>

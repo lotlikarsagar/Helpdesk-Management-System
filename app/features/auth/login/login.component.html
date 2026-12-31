@@ -1,0 +1,106 @@
+<!-- Login type buttons -->
+<div class="login-type-switch">
+  <a routerLink="/login" class="login-type-button active"> Customer Login </a>
+
+  <a routerLink="/admin-login" class="login-type-button"> Admin Login </a>
+</div>
+
+<!-- Main Login Container -->
+<div class="login-container">
+  <div class="login-card">
+    <!-- =========================
+         LEFT BRANDING SECTION
+         ========================= -->
+
+    <div class="brand-section">
+      <div class="logo">HD</div>
+
+      <h1>HelpDesk</h1>
+
+      <p>
+        Manage your support requests easily and keep track of your tickets in
+        one place.
+      </p>
+
+      <div class="features">
+        <div>✓ Create and track tickets</div>
+
+        <div>✓ Follow ticket progress</div>
+
+        <div>✓ Secure account access</div>
+      </div>
+    </div>
+
+    <!-- =========================
+         RIGHT LOGIN SECTION
+         ========================= -->
+
+    <div class="login-section">
+      <div class="login-form">
+        <!-- Mobile Logo -->
+        <div class="logo mobile-logo">HD</div>
+
+        <h2>Welcome back</h2>
+
+        <p class="subtitle">Sign in to your Customer account</p>
+
+        <!-- Login Form -->
+        <form (ngSubmit)="submit()">
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email"> Email </label>
+
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="password"> Password </label>
+
+            <input
+              id="password"
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="error" class="error-message">
+            {{ error }}
+          </div>
+
+          <!-- Login Button -->
+          <button type="submit" class="login-button" [disabled]="loading">
+            {{ loading ? "Signing in..." : "Sign in" }}
+          </button>
+        </form>
+
+        <!-- Register -->
+        <div class="register-link">
+          <span>New to HelpDesk?</span>
+
+          <a routerLink="/register"> Create an account </a>
+        </div>
+
+        <!-- Admin Login -->
+        <div class="admin-link">
+          <span>Are you an administrator?</span>
+
+          <a routerLink="/admin-login"> Admin Login </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

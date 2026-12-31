@@ -1,0 +1,61 @@
+<div class="login-type-switch">
+  <a routerLink="/login" class="login-type-button"> Customer Login </a>
+
+  <a routerLink="/admin-login" class="login-type-button active">
+    Admin Login
+  </a>
+</div>
+
+<div class="admin-login-container">
+  <div class="admin-login-card">
+    <div class="admin-header">
+      <div class="admin-logo">A</div>
+
+      <h1>Admin Login</h1>
+
+      <p>Sign in to manage HelpDesk tickets.</p>
+    </div>
+
+    <form (ngSubmit)="submit()">
+      <div class="form-group">
+        <label for="email"> Email </label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter admin email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password"> Password </label>
+
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter admin password"
+          required
+        />
+      </div>
+
+      <div *ngIf="error" class="error-message">
+        {{ error }}
+      </div>
+
+      <button type="submit" class="admin-login-button" [disabled]="loading">
+        {{ loading ? "Signing in..." : "Admin Sign in" }}
+      </button>
+    </form>
+
+    <div class="customer-link">
+      Customer?
+
+      <a routerLink="/login"> Go to Customer Login </a>
+    </div>
+  </div>
+</div>

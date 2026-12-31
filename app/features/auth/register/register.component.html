@@ -1,0 +1,134 @@
+<div class="register-container">
+  <div class="register-card">
+
+    <!-- Left branding section -->
+    <div class="brand-section">
+
+      <div class="logo">HD</div>
+
+      <h1>HelpDesk</h1>
+
+      <p>
+        Create your account and start managing your support requests.
+      </p>
+
+      <div class="features">
+        <div>✓ Create tickets</div>
+        <div>✓ Track ticket progress</div>
+        <div>✓ Secure account access</div>
+      </div>
+
+    </div>
+
+    <!-- Right registration section -->
+    <div class="register-section">
+
+      <div class="register-form">
+
+        <div class="logo mobile-logo">HD</div>
+
+        <h2>Get started</h2>
+
+        <p class="subtitle">
+          Create your Customer account
+        </p>
+
+        <form (ngSubmit)="submit()">
+
+          <!-- Full Name -->
+          <div class="form-group">
+            <label for="fullName">
+              Full name
+            </label>
+
+            <input
+              id="fullName"
+              type="text"
+              name="fullName"
+              [(ngModel)]="fullName"
+              placeholder="Your name"
+              required
+            />
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">
+              Email
+            </label>
+
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="password">
+              Password
+            </label>
+
+            <input
+              id="password"
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Minimum 6 characters"
+              required
+            />
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label for="confirmPassword">
+              Confirm password
+            </label>
+
+            <input
+              id="confirmPassword"
+              type="password"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              placeholder="Repeat password"
+              required
+            />
+          </div>
+
+          <!-- Error -->
+          <div
+            *ngIf="error"
+            class="error-message"
+          >
+            {{ error }}
+          </div>
+
+          <!-- Submit -->
+          <button
+            type="submit"
+            class="register-button"
+            [disabled]="loading"
+          >
+            {{ loading ? "Creating account..." : "Create account" }}
+          </button>
+
+        </form>
+
+        <!-- Login -->
+        <div class="login-link">
+          Already registered?
+          <a routerLink="/login">
+            Sign in
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
